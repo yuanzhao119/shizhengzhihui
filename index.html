@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05121f">
+<meta name="description" content="唐山市路北区市政设施服务智慧工具导航，一键直达各类业务系统与模板。">
+<title>唐山市路北区市政设施服务 · 智慧工具导航</title>
+<link rel="preconnect" href="https://cdn.bootcdn.net" crossorigin>
+<link id="fa-cdn" rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script>
+  /* 图标库主源不可用时自动切换备用源 */
+  document.getElementById('fa-cdn').addEventListener('error', function () {
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css';
+    document.head.appendChild(link);
+  });
+</script>
+<style>
+  /* ==========================================================
+     设计变量
+     ========================================================== */
+  :root {
+    --navy-950: #05121f;
+    --navy-900: #0a2038;
+    --navy-800: #0f2c4a;
+    --navy-700: #15395f;
+    --navy-600: #1c4a78;
+    --blue-500: #2b7bc4;
+    --blue-400: #4a95d6;
+    --gold: #d4af37;
+    --gold-2: #e6c65a;
+    --gold-3: #f5e6b0;
+    --text: #0f2236;
+    --text-muted: #5b6e82;
+    --border: #dfe7f0;
+
+    --radius-card: 16px;
+    --radius-btn: 10px;
+    --ease-out: cubic-bezier(.22, .61, .36, 1);
+    --ease-spring: cubic-bezier(.34, 1.34, .64, 1);
+    --shadow-card: 0 4px 14px rgba(6, 20, 36, .10), 0 1px 3px rgba(6, 20, 36, .06);
+    --shadow-card-hover: 0 18px 38px rgba(6, 20, 36, .26), 0 4px 12px rgba(6, 20, 36, .12);
+  }
+
+  /* ==========================================================
+     基础重置
+     ========================================================== */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', Arial, sans-serif;
+    min-height: 100vh;
+    color: var(--text);
+    background:
+      radial-gradient(ellipse at 15% 0%, #123a5f 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 100%, #0d2f52 0%, transparent 55%),
+      linear-gradient(160deg, #05121f 0%, #0f2c4a 45%, #071829 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .018) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body.modal-open { overflow: hidden; }
+
+  :focus-visible {
+    outline: 2px solid var(--gold-2);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* ==========================================================
+     页面容器
+     ========================================================== */
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 46px 32px 64px;
+  }
+
+  /* ==========================================================
+     头部
+     ========================================================== */
+  .header {
+    text-align: center;
+    margin-bottom: 34px;
+  }
+
+  .org-badge {
+    display: inline-block;
+    padding: 6px 22px;
+    border: 1px solid rgba(212, 175, 55, .45);
+    border-radius: 40px;
+    color: var(--gold-2);
+    font-size: .78rem;
+    letter-spacing: 3px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    background: rgba(212, 175, 55, .06);
+    backdrop-filter: blur(4px);
+  }
+
+  .header h1 {
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem);
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 4px;
+    line-height: 1.35;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, .5);
+  }
+
+  .header .divider {
+    width: 76px;
+    height: 3px;
+    margin: 18px auto 16px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    border-radius: 2px;
+  }
+
+  .header .subtitle {
+    color: #9fbcd8;
+    font-size: .95rem;
+    letter-spacing: 5px;
+    font-weight: 400;
+    opacity: .9;
+  }
+
+  /* ==========================================================
+     工具栏（搜索 + 计数）
+     ========================================================== */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 22px;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  .search-box > i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #7f95ab;
+    font-size: .92rem;
+    pointer-events: none;
+    transition: color .2s ease;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 13px 44px 13px 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, .13);
+    background: rgba(255, 255, 255, .07);
+    color: #eaf2fa;
+    font-family: inherit;
+    font-size: .93rem;
+    letter-spacing: .3px;
+    transition: all .25s var(--ease-out);
+    backdrop-filter: blur(8px);
+  }
+
+  .search-input::placeholder { color: #8aa3bb; }
+
+  .search-input:hover { background: rgba(255, 255, 255, .1); }
+
+  .search-input:focus {
+    outline: none;
+    border-color: rgba(212, 175, 55, .6);
+    background: rgba(255, 255, 255, .12);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, .13);
+  }
+
+  .search-box:focus-within > i { color: var(--gold-2); }
+
+  .search-clear {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .14);
+    color: #dbe7f3;
+    font-size: .7rem;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s ease;
+  }
+
+  .search-clear:hover { background: rgba(255, 255, 255, .26); }
+  .search-clear.show { display: flex; }
+
+  .toolbar-count {
+    flex-shrink: 0;
+    color: #9fbcd8;
+    font-size: .84rem;
+    letter-spacing: .6px;
+    padding: 0 4px;
+  }
+
+  .toolbar-count b {
+    color: var(--gold-2);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ==========================================================
+     卡片网格
+     ========================================================== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    position: relative;
+    background: #fff;
+    border-radius: var(--radius-card);
+    padding: 18px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-card);
+    transition: transform .32s var(--ease-out),
+                box-shadow .32s var(--ease-out);
+    will-change: transform;
+    animation: cardIn .5s var(--ease-out) backwards;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 18px; right: 18px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-3), var(--gold));
+    opacity: 0;
+    transition: opacity .32s var(--ease-out);
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .card:hover::before,
+  .card:focus-within::before { opacity: 1; }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-right: 62px;
+  }
+
+  .card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.12rem;
+    color: var(--navy-700);
+    background: linear-gradient(135deg, #edf4fb 0%, #d8e8f7 100%);
+    border: 1px solid rgba(43, 123, 196, .14);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, .9);
+    transition: transform .32s var(--ease-spring);
+  }
+
+  .card:hover .card-icon { transform: scale(1.06); }
+
+  .card-title {
+    font-size: .98rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.42;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-domain {
+    font-size: .76rem;
+    color: #8a9db3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    word-break: break-all;
+    line-height: 1.4;
+  }
+
+  .card-domain i {
+    font-size: .64rem;
+    color: var(--blue-400);
+    flex-shrink: 0;
+  }
+
+  .card-cta {
+    margin-top: auto;
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: var(--radius-btn);
+    border: 1.5px solid var(--navy-700);
+    background: transparent;
+    color: var(--navy-700);
+    font-family: inherit;
+    font-size: .85rem;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background .26s var(--ease-out), color .26s var(--ease-out),
+                border-color .26s var(--ease-out), box-shadow .26s var(--ease-out);
+  }
+
+  .card-cta:hover {
+    background: var(--navy-700);
+    color: #fff;
+    border-color: var(--navy-700);
+    box-shadow: 0 6px 16px rgba(21, 57, 95, .28);
+  }
+
+  .card-cta i {
+    font-size: .74rem;
+    transition: transform .26s var(--ease-out);
+  }
+
+  .card-cta:hover i { transform: translateX(3px); }
+
+  /* 卡片操作按钮 */
+  .card-actions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 5px;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity .24s var(--ease-out), transform .24s var(--ease-out);
+    z-index: 2;
+  }
+
+  .card:hover .card-actions,
+  .card:focus-within .card-actions {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: #eef3f9;
+    color: #556880;
+    font-size: .72rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--navy-700);
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  .icon-btn.danger:hover { background: #c0392b; color: #fff; }
+
+  /* 空状态 */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 70px 20px;
+    color: #8fa7bf;
+    animation: cardIn .4s var(--ease-out) backwards;
+  }
+
+  .empty-state i {
+    font-size: 2.8rem;
+    color: rgba(212, 175, 55, .45);
+    margin-bottom: 18px;
+    display: block;
+  }
+
+  .empty-state p {
+    font-size: 1rem;
+    letter-spacing: 1px;
+    line-height: 1.9;
+  }
+
+  .empty-state .empty-sub {
+    font-size: .84rem;
+    color: #7c94ab;
+    letter-spacing: .5px;
+  }
+
+  /* ==========================================================
+     悬浮添加按钮
+     ========================================================== */
+  .fab {
+    position: fixed;
+    right: 34px;
+    bottom: 34px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 1.35rem;
+    color: var(--navy-900);
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-2) 55%, var(--gold) 100%);
+    box-shadow: 0 10px 26px rgba(212, 175, 55, .4), 0 0 0 5px rgba(212, 175, 55, .1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    transition: transform .3s var(--ease-spring), box-shadow .3s ease;
+  }
+
+  .fab:hover {
+    transform: translateY(-4px) scale(1.06) rotate(90deg);
+    box-shadow: 0 16px 34px rgba(212, 175, 55, .52), 0 0 0 8px rgba(212, 175, 55, .07);
+  }
+
+  .fab:active { transform: scale(.95) rotate(90deg); }
+
+  /* ==========================================================
+     模态框
+     ========================================================== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 15, 27, .76);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 200;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+    animation: fadeIn .2s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    border-radius: 20px;
+    padding: 30px 30px 26px;
+    box-shadow: 0 34px 90px rgba(0, 0, 0, .55);
+    animation: modalIn .3s var(--ease-spring);
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(18px) scale(.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal h3 {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--navy-800);
+    letter-spacing: .5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #eef4fa;
+    position: relative;
+  }
+
+  .modal h3::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 56px;
+    height: 2px;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+
+  .modal-desc {
+    font-size: .88rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .modal-tool-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--navy-800);
+    background: #f4f8fc;
+    border-left: 3px solid var(--gold);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 14px;
+    word-break: break-word;
+  }
+
+  .url-display {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+    background: #f0f6fc;
+    border: 1.5px dashed var(--blue-400);
+    border-radius: 11px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: .85rem;
+    color: var(--navy-700);
+    line-height: 1.55;
+    word-break: break-all;
+    margin-bottom: 14px;
+    max-height: 132px;
+    overflow-y: auto;
+  }
+
+  .url-display i { color: var(--blue-500); margin-top: 2px; flex-shrink: 0; }
+
+  .modal-hint {
+    font-size: .79rem;
+    color: #8ba0b5;
+    line-height: 1.6;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .modal-hint i { margin-top: 2px; color: var(--blue-400); flex-shrink: 0; }
+
+  /* 表单 */
+  .form-group { margin-bottom: 18px; }
+
+  .form-group label {
+    display: block;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--navy-700);
+    margin-bottom: 8px;
+    letter-spacing: .3px;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid #d8e3ee;
+    border-radius: 10px;
+    font-size: .92rem;
+    font-family: inherit;
+    color: var(--text);
+    background: #f9fcff;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+
+  .form-control::placeholder { color: #a8b9c9; }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--blue-500);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(43, 123, 196, .12);
+  }
+
+  .form-control.invalid {
+    border-color: #d9534f;
+    box-shadow: 0 0 0 4px rgba(217, 83, 79, .12);
+  }
+
+  .icon-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .icon-preview {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: var(--navy-700);
+    background: linear-gradient(135deg, #edf4fb, #d8e8f7);
+    border: 1px solid rgba(43, 123, 196, .16);
+  }
+
+  .icon-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px;
+    max-height: 132px;
+    overflow-y: auto;
+    background: #f7fafd;
+    border: 1px solid #e8eff6;
+    border-radius: 10px;
+  }
+
+  .icon-chip {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 1px solid #e0e9f2;
+    background: #fff;
+    color: #435d78;
+    font-size: .85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+  }
+
+  .icon-chip:hover {
+    background: var(--navy-700);
+    color: #fff;
+    border-color: var(--navy-700);
+    transform: translateY(-2px);
+  }
+
+  .icon-chip.selected {
+    background: var(--gold-3);
+    border-color: var(--gold);
+    color: var(--navy-800);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .btn {
+    padding: 10px 24px;
+    border-radius: var(--radius-btn);
+    border: none;
+    font-family: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    letter-spacing: .5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background .22s ease, transform .22s var(--ease-out), box-shadow .22s ease;
+  }
+
+  .btn-secondary { background: #eef3f9; color: #556880; }
+  .btn-secondary:hover { background: #e2eaf3; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--navy-800), var(--navy-600));
+    color: #fff;
+    box-shadow: 0 5px 16px rgba(21, 57, 95, .3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 24px rgba(21, 57, 95, .4);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ==========================================================
+     轻提示
+     ========================================================== */
+  .toast-stack {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 300;
+    pointer-events: none;
+    width: max-content;
+    max-width: calc(100vw - 40px);
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 20px;
+    border-radius: 12px;
+    background: rgba(15, 44, 74, .96);
+    color: #eaf3fb;
+    font-size: .86rem;
+    letter-spacing: .4px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .38);
+    border: 1px solid rgba(255, 255, 255, .1);
+    animation: toastIn .28s var(--ease-spring);
+  }
+
+  .toast.out { animation: toastOut .24s ease forwards; }
+
+  .toast i { color: var(--gold-2); font-size: .9rem; }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(14px) scale(.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateY(8px) scale(.97); }
+  }
+
+  /* ==========================================================
+     页脚
+     ========================================================== */
+  .footer {
+    margin-top: 50px;
+    text-align: center;
+    color: #7c9bb8;
+    font-size: .82rem;
+    line-height: 2;
+    letter-spacing: .4px;
+  }
+
+  .footer i { color: var(--gold-2); margin-right: 5px; }
+
+  .footer p + p { margin-top: 2px; }
+
+  /* ==========================================================
+     响应式
+     ========================================================== */
+  @media (max-width: 768px) {
+    .page-wrap { padding: 30px 18px 52px; }
+    .header { margin-bottom: 26px; }
+    .header h1 { letter-spacing: 2px; }
+    .header .subtitle { font-size: .8rem; letter-spacing: 2px; }
+    .org-badge { font-size: .7rem; letter-spacing: 1.5px; padding: 5px 14px; margin-bottom: 16px; }
+    .header .divider { margin: 14px auto 12px; }
+
+    .toolbar { gap: 10px; margin-bottom: 16px; }
+    .search-box { flex: 1 1 100%; }
+    .search-input { padding: 12px 42px; font-size: .9rem; }
+    .toolbar-count { font-size: .78rem; }
+
+    .grid { grid-template-columns: 1fr; gap: 14px; }
+    .card { padding: 16px 18px 14px; }
+    .card-head { gap: 10px; padding-right: 58px; }
+    .card-icon { width: 38px; height: 38px; font-size: 1rem; border-radius: 11px; }
+    .card-title { font-size: .94rem; }
+    .card-cta { padding: 8px 12px; font-size: .82rem; }
+
+    .fab { right: 18px; bottom: 18px; width: 54px; height: 54px; font-size: 1.2rem; }
+
+    .modal { padding: 24px 20px 20px; border-radius: 18px; }
+    .modal-actions { flex-direction: column-reverse; }
+    .modal-actions .btn { width: 100%; justify-content: center; }
+
+    .toast-stack { bottom: 84px; }
+  }
+
+  @media (min-width: 769px) and (max-width: 1080px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (hover: none) {
+    .card-actions { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(21, 57, 95, .28);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(21, 57, 95, .45); }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- ================= 头部 ================= -->
+  <header class="header">
+    <div class="org-badge">唐山市城市管理综合行政执法局</div>
+    <h1>唐山市路北区市政设施服务</h1>
+    <div class="divider"></div>
+    <p class="subtitle">智慧工具导航 · 一键直达</p>
+  </header>
+
+  <!-- ================= 工具栏 ================= -->
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input class="search-input" id="searchInput" type="search" autocomplete="off"
+             placeholder="搜索工具名称或网址…" aria-label="搜索工具">
+      <button class="search-clear" id="searchClear" type="button" title="清空搜索" aria-label="清空搜索">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="toolbar-count" id="toolbarCount">共 <b>0</b> 个工具</div>
+  </div>
+
+  <!-- ================= 卡片网格 ================= -->
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <!-- ================= 页脚 ================= -->
+  <footer class="footer">
+    <p><i class="fa-solid fa-circle-info"></i> 点击「立即访问」将先展示网址确认框，确认后在新窗口打开目标系统</p>
+    <p>部分内部系统（如联合审批平台）需在政务内网环境下访问 · 全部数据保存在本机浏览器</p>
+  </footer>
+
+</div>
+
+<!-- ================= 悬浮添加按钮 ================= -->
+<button class="fab" id="fabAdd" type="button" title="添加新工具" aria-label="添加新工具">
+  <i class="fa-solid fa-plus"></i>
+</button>
+
+<!-- ================= 访问确认模态框 ================= -->
+<div class="modal-overlay" id="accessModal" role="dialog" aria-modal="true" aria-labelledby="accessModalHeading">
+  <div class="modal">
+    <h3 id="accessModalHeading"><i class="fa-solid fa-shield-halved" style="color:#2b7bc4"></i> 确认访问</h3>
+    <p class="modal-desc">您即将访问以下系统 / 网页：</p>
+    <div class="modal-tool-name" id="accessTitle"></div>
+    <div class="url-display">
+      <i class="fa-solid fa-link"></i>
+      <span id="accessUrl"></span>
+    </div>
+    <p class="modal-hint">
+      <i class="fa-solid fa-circle-info"></i>
+      <span>请核对链接地址无误后再访问。若为外部网站，请注意信息安全。</span>
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" type="button" data-close>取消</button>
+      <button class="btn btn-primary" type="button" id="accessConfirmBtn">确认访问 <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 编辑 / 添加模态框 ================= -->
+<div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+  <div class="modal">
+    <h3 id="editModalTitle"><i class="fa-solid fa-pen-to-square"></i> 编辑工具</h3>
+
+    <div class="form-group">
+      <label for="editTitle">工具名称</label>
+      <input class="form-control" id="editTitle" maxlength="60" placeholder="例如：停工通知书">
+    </div>
+
+    <div class="form-group">
+      <label for="editUrl">网址</label>
+      <input class="form-control" id="editUrl" placeholder="https://...">
+    </div>
+
+    <div class="form-group">
+      <label for="editIcon">图标</label>
+      <div class="icon-preview-row">
+        <div class="icon-preview" id="editIconPreview"><i class="fa-solid fa-link"></i></div>
+        <input class="form-control" id="editIcon" placeholder="fa-solid fa-link">
+      </div>
+      <div class="icon-picker" id="editIconPicker"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" type="button" data-close>取消</button>
+      <button class="btn btn-primary" type="button" id="editSaveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================
+     常量
+     ========================================================== */
+  const STORAGE_KEY = 'lbsz_gongju_nav_v3';
+
+  const ICON_LIST = [
+    'fa-solid fa-file-signature',
+    'fa-solid fa-envelope-open-text',
+    'fa-solid fa-pen-to-square',
+    'fa-solid fa-list-check',
+    'fa-solid fa-calculator',
+    'fa-solid fa-road',
+    'fa-solid fa-cloud',
+    'fa-solid fa-file-contract',
+    'fa-solid fa-laptop-file',
+    'fa-solid fa-link',
+    'fa-solid fa-building',
+    'fa-solid fa-tools',
+    'fa-solid fa-hard-hat',
+    'fa-solid fa-clipboard-list',
+    'fa-solid fa-folder-open',
+    'fa-solid fa-chart-line',
+    'fa-solid fa-database',
+    'fa-solid fa-shield-halved',
+    'fa-solid fa-sitemap',
+    'fa-solid fa-globe',
+    'fa-solid fa-map-location-dot',
+    'fa-solid fa-table-list',
+    'fa-solid fa-stamp',
+    'fa-solid fa-truck-fast',
+    'fa-solid fa-helmet-safety',
+    'fa-solid fa-ruler-combined',
+    'fa-solid fa-compass-drafting',
+    'fa-solid fa-warehouse',
+    'fa-solid fa-users',
+    'fa-solid fa-clock',
+    'fa-solid fa-compass',
+    'fa-solid fa-city'
+  ];
+
+  const DEFAULT_STATE = {
+    tools: [
+      { id: 't1', title: '停工通知书（正联/副联）', url: 'https://yuanzhao119.github.io/tgtzd/', icon: 'fa-solid fa-file-signature' },
+      { id: 't2', title: '意见函模板', url: 'https://yuanzhao119.github.io/yijianhan/', icon: 'fa-solid fa-envelope-open-text' },
+      { id: 't3', title: '施工做法录入系统', url: 'https://yuanzhao119.github.io/shizhengzuofa/', icon: 'fa-solid fa-pen-to-square' },
+      { id: 't4', title: '拨款流程资料清单', url: 'https://yuanzhao119.github.io/bukuancailiao/', icon: 'fa-solid fa-list-check' },
+      { id: 't5', title: '道路挖掘修复费计算系统', url: 'https://yuanzhao119.github.io/wajuexiufufei/', icon: 'fa-solid fa-calculator' },
+      { id: 't6', title: '唐山市路北区道路养护工程算量工具', url: 'https://yuanzhao119.github.io/lbsz/', icon: 'fa-solid fa-road' },
+      { id: 't7', title: '蓝奏云', url: 'https://pan.lanzoux.com/', icon: 'fa-solid fa-cloud' },
+      { id: 't8', title: '道路施工协议书 · 在线编辑', url: 'https://yuanzhao119.github.io/daolushigongxieyi/', icon: 'fa-solid fa-file-contract' },
+      { id: 't9', title: '道路占用承诺', url: 'https://yuanzhao119.github.io/daoluzhanyongchengnuo/', icon: 'fa-solid fa-list-check' },
+      { id: 't10', title: '挖掘终身承诺', url: 'https://yuanzhao119.github.io/wajuezhongshenchengnuo/', icon: 'fa-solid fa-list-check' },
+      { id: 't11', title: '三方施工协议', url: 'https://yuanzhao119.github.io/shigongsanfangxieyi/', icon: 'fa-solid fa-list-check' },
+      { id: 't12', title: '维护工程量', url: 'https://docs.qq.com/smartsheet/DYkRqZUVPbHJna09x', icon: 'fa-solid fa-road' },
+      { id: 't13', title: '挖掘工程量', url: 'https://docs.qq.com/smartsheet/DRUxGdkJxTWxIY0dM?tab=uN0gsF', icon: 'fa-solid fa-road' },
+      { id: 't14', title: '唐山工程建设项目联合审批系统（最新）', url: 'http://10.15.1.180:8083/aplanmis-front/', icon: 'fa-solid fa-city' },
+      { id: 't15', title: '工作日志提醒', url: 'https://yuanzhao119.github.io/gzrztx/', icon: 'fa-solid fa-pen-to-square' },
+      { id: 't_mx5fhjly_jhl8m', title: '工程竣工验收单', url: 'https://yuanzhao119.github.io/gongchenyanshoudan/', icon: 'fa-solid fa-pen-to-square' },
+      { id: 't_mx89j9zj_z4nf1', title: '施工标段示意图', url: 'https://4mmt7tqh81gaa.doubao.link/app/app_17k91b2at7x', icon: 'fa-solid fa-globe' },
+      { id: 't_mxio78h4_x3uie', title: '路北设施量', url: 'https://yuanzhao119.github.io/lbssl/', icon: 'fa-solid fa-database' }
+    ]
+  };
+
+  /* ==========================================================
+     全局状态
+     ========================================================== */
+  let state = null;
+  let editingId = null;
+  let pendingTool = null;
+  let keyword = '';
+  let lastFocused = null;
+
+  /* ==========================================================
+     DOM 引用
+     ========================================================== */
+  const grid           = document.getElementById('grid');
+  const fabAdd         = document.getElementById('fabAdd');
+  const searchInput    = document.getElementById('searchInput');
+  const searchClear    = document.getElementById('searchClear');
+  const toolbarCount   = document.getElementById('toolbarCount');
+
+  const accessModal    = document.getElementById('accessModal');
+  const accessTitle    = document.getElementById('accessTitle');
+  const accessUrl      = document.getElementById('accessUrl');
+  const accessConfirm  = document.getElementById('accessConfirmBtn');
+
+  const editModal      = document.getElementById('editModal');
+  const editModalTitle = document.getElementById('editModalTitle');
+  const editTitleEl    = document.getElementById('editTitle');
+  const editUrlEl      = document.getElementById('editUrl');
+  const editIconEl     = document.getElementById('editIcon');
+  const editIconPrev   = document.getElementById('editIconPreview');
+  const editIconPicker = document.getElementById('editIconPicker');
+  const editSaveBtn    = document.getElementById('editSaveBtn');
+
+  const toastStack     = document.getElementById('toastStack');
+
+  /* ==========================================================
+     通用工具
+     ========================================================== */
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function uid() {
+    return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function extractDomain(url) {
+    try {
+      const u = new URL(url);
+      const host = u.hostname;
+      if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
+        return host + (u.port ? ':' + u.port : '');
+      }
+      return host.replace(/^www\./, '');
+    } catch (e) {
+      return url.length > 42 ? url.slice(0, 39) + '…' : url;
+    }
+  }
+
+  function isValidUrl(url) {
+    try {
+      const u = new URL(url);
+      return u.protocol === 'http:' || u.protocol === 'https:';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function toast(message, icon) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = '<i class="' + (icon || 'fa-solid fa-circle-check') + '"></i><span>' +
+                   escapeHtml(message) + '</span>';
+    toastStack.appendChild(el);
+    setTimeout(function () {
+      el.classList.add('out');
+      el.addEventListener('animationend', function () { el.remove(); });
+      setTimeout(function () { el.remove(); }, 400);
+    }, 2200);
+  }
+
+  /* ==========================================================
+     持久化
+     ========================================================== */
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.tools)) {
+          state = { tools: parsed.tools };
+          return;
+        }
+      }
+    } catch (e) { /* 忽略损坏数据 */ }
+
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    saveState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (e) {
+      toast('保存失败，浏览器存储空间可能已满', 'fa-solid fa-triangle-exclamation');
+      return false;
+    }
+  }
+
+  /* ==========================================================
+     渲染：卡片列表
+     ========================================================== */
+  function matches(tool) {
+    if (!keyword) return true;
+    const k = keyword.toLowerCase();
+    return (tool.title || '').toLowerCase().indexOf(k) >= 0 ||
+           (tool.url || '').toLowerCase().indexOf(k) >= 0;
+  }
+
+  function renderCards() {
+    const list = state.tools.filter(matches);
+
+    toolbarCount.innerHTML = keyword
+      ? '匹配 <b>' + list.length + '</b> / ' + state.tools.length + ' 个工具'
+      : '共 <b>' + state.tools.length + '</b> 个工具';
+
+    if (!list.length) {
+      grid.innerHTML = state.tools.length
+        ? '<div class="empty-state">' +
+            '<i class="fa-solid fa-magnifying-glass"></i>' +
+            '<p>没有找到匹配「' + escapeHtml(keyword) + '」的工具</p>' +
+            '<p class="empty-sub">换个关键词试试，或清空搜索查看全部</p>' +
+          '</div>'
+        : '<div class="empty-state">' +
+            '<i class="fa-solid fa-inbox"></i>' +
+            '<p>暂无工具，点击右下角按钮添加</p>' +
+          '</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function (tool, idx) {
+      const icon = tool.icon || 'fa-solid fa-link';
+      const domain = extractDomain(tool.url);
+      const delay = Math.min(idx * 0.035, 0.5);
+      return (
+        '<article class="card" data-id="' + escapeHtml(tool.id) + '" style="animation-delay:' + delay + 's">' +
+          '<div class="card-actions">' +
+            '<button class="icon-btn" type="button" data-action="edit" data-id="' + escapeHtml(tool.id) + '" title="编辑" aria-label="编辑 ' + escapeHtml(tool.title) + '">' +
+              '<i class="fa-solid fa-pen"></i>' +
+            '</button>' +
+            '<button class="icon-btn danger" type="button" data-action="delete" data-id="' + escapeHtml(tool.id) + '" title="删除" aria-label="删除 ' + escapeHtml(tool.title) + '">' +
+              '<i class="fa-solid fa-trash"></i>' +
+            '</button>' +
+          '</div>' +
+          '<div class="card-head">' +
+            '<div class="card-icon"><i class="' + escapeHtml(icon) + '"></i></div>' +
+            '<h2 class="card-title">' + escapeHtml(tool.title) + '</h2>' +
+          '</div>' +
+          '<div class="card-domain">' +
+            '<i class="fa-solid fa-globe"></i>' +
+            '<span>' + escapeHtml(domain) + '</span>' +
+          '</div>' +
+          '<button class="card-cta" type="button" data-action="access" data-id="' + escapeHtml(tool.id) + '">' +
+            '立即访问 <i class="fa-solid fa-arrow-right"></i>' +
+          '</button>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  /* ==========================================================
+     渲染：图标选择器
+     ========================================================== */
+  function renderIconPicker() {
+    editIconPicker.innerHTML = ICON_LIST.map(function (ic) {
+      return '<button type="button" class="icon-chip" data-icon="' + ic + '" title="' + ic + '" aria-label="' + ic + '">' +
+               '<i class="' + ic + '"></i>' +
+             '</button>';
+    }).join('');
+
+    editIconPicker.querySelectorAll('.icon-chip').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        editIconEl.value = btn.dataset.icon;
+        updateEditIconPreview();
+      });
+    });
+  }
+
+  /* ==========================================================
+     编辑模态框
+     ========================================================== */
+  function updateEditIconPreview() {
+    const val = editIconEl.value.trim() || 'fa-solid fa-link';
+    editIconPrev.innerHTML = '<i class="' + escapeHtml(val) + '"></i>';
+
+    editIconPicker.querySelectorAll('.icon-chip').forEach(function (btn) {
+      btn.classList.toggle('selected', btn.dataset.icon === val);
+    });
+  }
+
+  function openEditModal(tool) {
+    editingId = tool ? tool.id : null;
+
+    editModalTitle.innerHTML = tool
+      ? '<i class="fa-solid fa-pen-to-square"></i> 编辑工具'
+      : '<i class="fa-solid fa-plus"></i> 添加新工具';
+
+    editTitleEl.value = tool ? tool.title : '';
+    editUrlEl.value   = tool ? tool.url   : '';
+    editIconEl.value  = tool ? (tool.icon || 'fa-solid fa-link') : 'fa-solid fa-link';
+
+    editTitleEl.classList.remove('invalid');
+    editUrlEl.classList.remove('invalid');
+
+    updateEditIconPreview();
+    openModal(editModal);
+
+    setTimeout(function () {
+      editTitleEl.focus();
+      editTitleEl.select();
+    }, 120);
+  }
+
+  function saveEdit() {
+    const title = editTitleEl.value.trim();
+    const url   = editUrlEl.value.trim();
+    const icon  = editIconEl.value.trim() || 'fa-solid fa-link';
+
+    editTitleEl.classList.toggle('invalid', !title);
+    editUrlEl.classList.toggle('invalid', !url || !isValidUrl(url));
+
+    if (!title) {
+      toast('请填写工具名称', 'fa-solid fa-triangle-exclamation');
+      editTitleEl.focus();
+      return;
+    }
+    if (!url) {
+      toast('请填写网址', 'fa-solid fa-triangle-exclamation');
+      editUrlEl.focus();
+      return;
+    }
+    if (!isValidUrl(url)) {
+      toast('网址需以 http:// 或 https:// 开头', 'fa-solid fa-triangle-exclamation');
+      editUrlEl.focus();
+      return;
+    }
+
+    if (editingId) {
+      const tool = state.tools.find(function (t) { return t.id === editingId; });
+      if (tool) {
+        tool.title = title;
+        tool.url = url;
+        tool.icon = icon;
+      }
+      toast('已更新「' + title + '」');
+    } else {
+      state.tools.push({ id: uid(), title: title, url: url, icon: icon });
+      toast('已添加「' + title + '」');
+    }
+
+    saveState();
+    renderCards();
+    closeModal(editModal);
+  }
+
+  /* ==========================================================
+     访问确认模态框
+     ========================================================== */
+  function openAccessModal(tool) {
+    pendingTool = tool;
+    accessTitle.textContent = tool.title;
+    accessUrl.textContent = tool.url;
+    openModal(accessModal);
+  }
+
+  function confirmAccess() {
+    if (pendingTool && isValidUrl(pendingTool.url)) {
+      window.open(pendingTool.url, '_blank', 'noopener,noreferrer');
+      closeModal(accessModal);
+    } else if (pendingTool) {
+      toast('该网址格式不正确，请先编辑修正', 'fa-solid fa-triangle-exclamation');
+    }
+  }
+
+  /* ==========================================================
+     模态框开关
+     ========================================================== */
+  function openModal(modal) {
+    lastFocused = document.activeElement;
+    modal.classList.add('active');
+    document.body.classList.add('modal-open');
+
+    setTimeout(function () {
+      const focusable = modal.querySelector(
+        'input:not([type="hidden"]), button, [href], select, textarea'
+      );
+      if (focusable && !modal.querySelector('.form-control:focus')) {
+        focusable.focus();
+      }
+    }, 60);
+  }
+
+  function closeModal(modal) {
+    modal.classList.remove('active');
+    if (!document.querySelector('.modal-overlay.active')) {
+      document.body.classList.remove('modal-open');
+    }
+    if (lastFocused && typeof lastFocused.focus === 'function') {
+      lastFocused.focus();
+      lastFocused = null;
+    }
+  }
+
+  /* ==========================================================
+     搜索
+     ========================================================== */
+  function applySearch(value) {
+    keyword = (value || '').trim();
+    searchClear.classList.toggle('show', !!keyword);
+    renderCards();
+  }
+
+  /* ==========================================================
+     事件绑定
+     ========================================================== */
+  function bindEvents() {
+
+    grid.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const tool = state.tools.find(function (t) { return t.id === id; });
+      if (!tool) return;
+
+      if (action === 'access') {
+        openAccessModal(tool);
+      } else if (action === 'edit') {
+        openEditModal(tool);
+      } else if (action === 'delete') {
+        const ok = window.confirm('确定删除「' + tool.title + '」？\n删除后可重新添加，但无法恢复。');
+        if (!ok) return;
+        state.tools = state.tools.filter(function (t) { return t.id !== id; });
+        saveState();
+        renderCards();
+        toast('已删除「' + tool.title + '」');
+      }
+    });
+
+    fabAdd.addEventListener('click', function () { openEditModal(null); });
+
+    accessConfirm.addEventListener('click', confirmAccess);
+
+    editSaveBtn.addEventListener('click', saveEdit);
+
+    editIconEl.addEventListener('input', updateEditIconPreview);
+
+    searchInput.addEventListener('input', function (e) { applySearch(e.target.value); });
+
+    searchClear.addEventListener('click', function () {
+      searchInput.value = '';
+      applySearch('');
+      searchInput.focus();
+    });
+
+    [editTitleEl, editUrlEl, editIconEl].forEach(function (el) {
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); saveEdit(); }
+      });
+    });
+
+    document.querySelectorAll('[data-close]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const overlay = btn.closest('.modal-overlay');
+        if (overlay) closeModal(overlay);
+      });
+    });
+
+    document.querySelectorAll('.modal-overlay').forEach(function (overlay) {
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeModal(overlay);
+      });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      const openOverlay = document.querySelector('.modal-overlay.active');
+
+      if (e.key === 'Escape') {
+        if (openOverlay) {
+          closeModal(openOverlay);
+        } else if (keyword || searchInput.value) {
+          searchInput.value = '';
+          applySearch('');
+        }
+        return;
+      }
+
+      if (!openOverlay && e.key === '/' &&
+          document.activeElement !== searchInput &&
+          !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+  }
+
+  /* ==========================================================
+     初始化
+     ========================================================== */
+  function init() {
+    loadState();
+    renderCards();
+    renderIconPicker();
+    bindEvents();
+  }
+
+  init();
+
+})();
+</script>
+</body>
+</html>
